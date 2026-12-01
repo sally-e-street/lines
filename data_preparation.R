@@ -37,9 +37,9 @@ for (i in 1:4){ # select first four images to plot
 
 # identify a stratified sample of 30 images from the 3 empirical reference samples for retracing 
 set.seed(123)
-retracing_sample<-c(sample(image_files[grepl("I_", files)], size=10), 		
-			sample(image_files[grepl("B_", files)], size=10), 
-			sample(image_files[grepl("G_", files)], size=10))
+retracing_sample<-c(sample(image_files[grepl("I_", image_files)], size=10), 		
+			sample(image_files[grepl("B_", image_files)], size=10), 
+			sample(image_files[grepl("G_", image_files)], size=10))
 
 # shuffle the order of images to break up reference sample blocks
 retracing_sample<-sample(retracing_sample, size=30) 
@@ -93,7 +93,6 @@ for (i in 1:length(empirical_coords)){
 # simulate 50 line sets
 rLineSim(n=50, n_lines=empirical_n_lines, hulls=empirical_hulls)
 
-
 ### feature extraction ###
 
 ## full dataset
@@ -132,6 +131,62 @@ data[grepl("Martinon24_Fig1c", data$filename),]$figure<-"Martinon1c"
 data[grepl("Martinon24_Fig1d", data$filename),]$figure<-"Martinon1d"
 data[grepl("Rodriguez", data$filename),]$figure<-"Rodriguez"
 
+# create alternative dataset for analysis using 5 bins for entropy functions (apart from TDA)
+data_5bins<-as.data.frame(t(sapply(coords_files, FUN=function(x){rLineFeatures(read.csv(paste("~/Dropbox/Sim_graphics_project/Coords", x, sep="/")), n_bins=5)})))
+
+# check data structure
+str(data_5bins) # 212 rows, 15 columns
+sum(is.na(data_5bins)) # no missing values
+
+# create in the data column for filenames
+data_5bins$filename<-rownames(data_5bins) 
+
+# add variable for sample
+data_5bins$sample<-NA
+data_5bins[grepl("_S_", data_5bins$filename),]$sample<-"random"
+data_5bins[grepl("_I_", data_5bins$filename),]$sample<-"intentional"
+data_5bins[grepl("_B_", data_5bins$filename),]$sample<-"incidental"
+data_5bins[grepl("_G_", data_5bins$filename),]$sample<-"geology"
+data_5bins[grepl("_Q_", data_5bins$filename),]$sample<-"query"
+data_5bins$sample<-factor(data_5bins$sample, levels=c("intentional", "incidental", "geology", "random", "query"))
+
+# add variable for source figure (unique for all line sets apart from geological sample)
+data_5bins$figure<-data_5bins$filename
+data_5bins[grepl("Berger", data_5bins$filename),]$figure<-"Berger"
+data_5bins[grepl("Herries", data_5bins$filename),]$figure<-"Herries"
+data_5bins[grepl("Martinon24_Fig1b", data_5bins$filename),]$figure<-"Martinon1b"
+data_5bins[grepl("Martinon24_Fig1c", data_5bins$filename),]$figure<-"Martinon1c"
+data_5bins[grepl("Martinon24_Fig1d", data_5bins$filename),]$figure<-"Martinon1d"
+data_5bins[grepl("Rodriguez", data_5bins$filename),]$figure<-"Rodriguez"
+
+# create alternative dataset for analysis using 5 bins for entropy functions (apart from TDA)
+data_20bins<-as.data.frame(t(sapply(coords_files, FUN=function(x){rLineFeatures(read.csv(paste("~/Dropbox/Sim_graphics_project/Coords", x, sep="/")), n_bins=20)})))
+
+# check data structure
+str(data_20bins) # 212 rows, 15 columns
+sum(is.na(data_20bins)) # no missing values
+
+# create in the data column for filenames
+data_20bins$filename<-rownames(data_20bins) 
+
+# add variable for sample
+data_20bins$sample<-NA
+data_20bins[grepl("_S_", data_20bins$filename),]$sample<-"random"
+data_20bins[grepl("_I_", data_20bins$filename),]$sample<-"intentional"
+data_20bins[grepl("_B_", data_20bins$filename),]$sample<-"incidental"
+data_20bins[grepl("_G_", data_20bins$filename),]$sample<-"geology"
+data_20bins[grepl("_Q_", data_20bins$filename),]$sample<-"query"
+data_20bins$sample<-factor(data_20bins$sample, levels=c("intentional", "incidental", "geology", "random", "query"))
+
+# add variable for source figure (unique for all line sets apart from geological sample)
+data_20bins$figure<-data_20bins$filename
+data_20bins[grepl("Berger", data_20bins$filename),]$figure<-"Berger"
+data_20bins[grepl("Herries", data_20bins$filename),]$figure<-"Herries"
+data_20bins[grepl("Martinon24_Fig1b", data_20bins$filename),]$figure<-"Martinon1b"
+data_20bins[grepl("Martinon24_Fig1c", data_20bins$filename),]$figure<-"Martinon1c"
+data_20bins[grepl("Martinon24_Fig1d", data_20bins$filename),]$figure<-"Martinon1d"
+data_20bins[grepl("Rodriguez", data_20bins$filename),]$figure<-"Rodriguez"
+
 ## re-traced datasets
 
 # SS re-traced lines
@@ -161,6 +216,8 @@ SB_photo_data$filename<-rownames(SB_photo_data) # create column for filenames
 # write data to files in working directory
 setwd("~/Dropbox/Sim_graphics_project")
 write.csv(data, file="full_dataset.csv", row.names=F)
+write.csv(data_5bins, file="full_dataset_5bins.csv", row.names=F)
+write.csv(data_20bins, file="full_dataset_20bins.csv", row.names=F)
 write.csv(SS2_data, file="SS_retraced_dataset.csv", row.names=F)
 write.csv(SE_data, file="SE_retraced_dataset.csv", row.names=F)
 write.csv(GPT_data, file="GPT_retraced_dataset.csv", row.names=F)
