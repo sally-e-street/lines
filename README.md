@@ -24,6 +24,8 @@ image_metadata.csv - this file contains metadata for the n=162 images selected f
 
 **data_preparation.R** - annotated R script demonstrating how coordinate data were prepared for analysis (not fully reproducible).
 
+**analyses.R** - annotated R script for analyses based on prepared data (reproducible).
+
 **features** - annotated R script containing functions for extracting geometric and spatial features from line coordinates.
 
 **simulated_lines** - annotated R script containing function for simulating line sets.
